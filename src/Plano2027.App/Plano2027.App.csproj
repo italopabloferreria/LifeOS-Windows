@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>0.7.1</Version>
+    <Product>LifeOS</Product>
+    <Title>LifeOS</Title>
+  </PropertyGroup>
+  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><ApplicationManifest>app.manifest</ApplicationManifest><ApplicationIcon>lifeos.ico</ApplicationIcon></PropertyGroup>
+  <PropertyGroup Condition="'$(LifeOSPreview)'=='true'">
+    <DefineConstants>$(DefineConstants);LIFEOS_PREVIEW</DefineConstants>
+    <AssemblyName>LifeOS-Previa</AssemblyName>
+    <Version>0.4.0-preview</Version>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\Plano2027.Core\Plano2027.Core.csproj" /><Resource Include="lifeos.ico" /></ItemGroup>
+</Project>

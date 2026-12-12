@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LifeOS · Seu caderno pessoal para Windows</title>
+<meta name="description" content="Agenda, diário e estudos no Windows. Organize seu dia em português, sem conta e sem internet.">
+<link rel="icon" href="assets/marca.svg">
+<style>
+:root{--paper:#fcfaf4;--ink:#193b31;--green:#205642;--muted:#486257;--line:#d7e0d5;--serif:Georgia,'Times New Roman',serif;--space:clamp(24px,5vw,90px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.6 'Segoe UI',system-ui,sans-serif}
+a{color:var(--green);text-underline-offset:5px}
+a:hover{color:#854622}
+:focus-visible{outline:3px solid #be762a;outline-offset:5px}
+.wrap{max-width:1530px;padding-inline:var(--space);margin:auto}
+header,nav,footer .wrap,.brand,.cta,.links,.tabs{display:flex;align-items:center}
+header,footer .wrap{justify-content:space-between}
+header{padding-block:24px;border-bottom:1px solid var(--line)}
+.brand{font:bold 31px var(--serif);gap:9px;letter-spacing:-1px;text-decoration:none}
+.brand img{width:37px}
+nav{gap:32px;font-size:15px;font-weight:600}
+nav a{text-decoration:none}
+.hero{background:linear-gradient(#fcfaf4 48%,#eff4e7);position:relative;isolation:isolate}
+.hero:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:clamp(115px,12vw,215px);background:url(assets/vale.svg) center bottom/100% 100% no-repeat;z-index:-1}
+.layout{display:grid;grid-template-columns:40fr 60fr;gap:5%;align-items:center;padding-block:clamp(46px,5.2vw,100px) clamp(118px,10vw,195px)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;letter-spacing:-.04em}
+h1{font-size:clamp(56px,6.25vw,98px)}
+h1 i{color:#42745c;white-space:nowrap}
+.lead p{color:var(--muted);font-size:clamp(17px,1.38vw,22px);max-width:39ch;margin-block:24px 32px}
+.links{gap:20px;flex-wrap:wrap}
+.cta{background:var(--green);color:white;gap:12px;font-size:17px;font-weight:600;padding:15px 23px;border-radius:10px;text-decoration:none;box-shadow:0 6px 15px #163f2d16}
+.cta:hover{background:#133d30;color:#fff}
+small,figcaption{color:var(--muted);font-size:14px}
+small{display:block;margin-top:12px}
+.screen{display:block;border-radius:13px;overflow:hidden;border:1px solid #c7d4c8;box-shadow:0 23px 45px -19px #12372442,0 3px 9px #173a2512;background:white}
+.screen img{display:block;width:100%;height:auto}
+.tabs{justify-content:center;gap:4px;flex-wrap:wrap;margin-bottom:16px}
+button{font:600 15px 'Segoe UI',system-ui,sans-serif;padding:8px 15px;cursor:pointer;border-radius:20px;color:var(--green);background:none;border:none}
+button:hover{background:#e6ebdf}button[aria-pressed=true]{background:#d9e6d8;color:#173e32}
+figcaption{margin-top:13px;text-align:center}
+.guide{padding-block:86px}
+h2{font-size:clamp(36px,4.2vw,66px)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin-top:44px}
+article{border-top:1px solid #b6c7b9;padding-top:20px}
+article span{font:italic 21px var(--serif);color:#885030}
+h3{margin:13px 0;font-size:29px}
+article p,details p{color:var(--muted);max-width:56ch}
+.questions{background:#ecf1e8;padding-block:64px}
+.questions .wrap{display:grid;grid-template-columns:37fr 63fr;gap:5%}
+details{border-bottom:1px solid #c5d1c3;padding:17px 0}
+details:first-child{padding-top:0}
+summary{cursor:pointer;font-size:19px;font-weight:600}
+details p{margin-block:12px}code{font-size:.9em;overflow-wrap:anywhere}
+footer .wrap{padding-block:28px;font-size:15px;gap:18px;flex-wrap:wrap}
+@media(max-width:940px){.layout,.questions .wrap{grid-template-columns:1fr;gap:42px}.lead{text-align:center}.links{justify-content:center}.lead p{margin-inline:auto;max-width:48ch}h1{font-size:clamp(47px,9.2vw,80px)}.steps{grid-template-columns:1fr;gap:28px}.guide{padding-block:55px}.hero:after{height:100px}}
+@media(max-width:560px){nav{gap:16px;font-size:14px}nav a:first-child{display:none}.brand{font-size:26px}.brand img{width:30px}button{font-size:13px;padding:7px 8px}.wrap{padding-inline:19px}.layout{padding-top:40px}.lead p{margin-block:20px 24px}small,figcaption{font-size:13px}figcaption{background:var(--paper);border-radius:6px}.hero:after{height:77px}.layout{padding-bottom:89px}}
+</style>
+</head>
+<body>
+<div class="hero">
+<div class="wrap">
+<header><a href="#" class="brand"><img src="assets/marca.svg" alt="">LifeOS</a>
+<nav aria-label="Principal"><a href="#inicio">Como começar</a><a href="#duvidas">Dúvidas</a><a data-repo href="https://github.com/italopabloferreria/LifeOS-Windows">GitHub ↗</a></nav></header>
+<main class="layout">
+<div class="lead">
+<h1>Seu dia,<br><i>no seu ritmo.</i></h1>
+<p>Um caderno para organizar tarefas, estudar e escrever sobre o dia. Tudo no seu computador, sem conta e sem depender da internet.</p>
+<div class="links"><a class="cta" data-download href="https://github.com/italopabloferreria/LifeOS-Windows/releases/latest/download/LifeOS.exe" download="LifeOS.exe"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar para Windows</a></div>
+<small>Windows 10/11 x64 · Versão 0.7.1 · 45,3 MB</small>
+</div>
+<figure>
+<div class="tabs" role="group" aria-label="Escolha uma tela para visualizar">
+<button aria-pressed="true" data-img="hoje">Hoje</button><button aria-pressed="false" data-img="calendario">Calendário</button><button aria-pressed="false" data-img="foco">Estudos</button><button aria-pressed="false" data-img="jardim">Jardim</button>
+</div>
+<a class="screen" href="assets/hoje.png"><img width="1234" height="811" src="assets/hoje.png" alt="Ampliar a tela Hoje do LifeOS"></a>
+<figcaption>Exemplo fictício. Seu caderno começa em branco.</figcaption>
+</figure>
+</main>
+</div>
+</div>
+<section id="inicio" class="guide wrap">
+<h2>A primeira página é sua.</h2>
+<div class="steps">
+<article><span>01</span><h3>Instale o LifeOS</h3><p>Abra <strong>LifeOS.exe</strong>, escolha a pasta e decida se quer um atalho na Área de Trabalho. O aplicativo também aparece no Menu Iniciar.</p></article>
+<article><span>02</span><h3>Comece pelo dia</h3><p>Em <strong>Hoje</strong>, digite a primeira tarefa e pressione Enter. Para planejar outra data, abra o Calendário. Cada dia tem sua própria página.</p></article>
+<article><span>03</span><h3>Encontre seu ritmo</h3><p>Adicione uma pasta de PDFs em <strong>Estudos</strong>. Escolha um material, inicie o Pomodoro e registre páginas, questões e uma dúvida para revisar.</p></article>
+</div>
+</section>
+<section class="questions" id="duvidas"><div class="wrap">
+<h2>Antes de baixar</h2>
+<div>
+<details open><summary>O que vem no instalador?</summary><p>O aplicativo, o .NET e o SQLite. Nada de tarefas, diários ou PDFs preenchidos. Não é preciso instalar outras ferramentas.</p></details>
+<details><summary>Por que o Windows pode mostrar um aviso?</summary><p>Esta versão ainda não tem assinatura digital. Confira a origem e o SHA-256 do arquivo na <a data-release href="https://github.com/italopabloferreria/LifeOS-Windows/releases/latest">página da versão</a>. Se o código não corresponder, não execute o arquivo.</p></details>
+<details><summary>Como recuperar meu caderno antigo?</summary><p>Em <strong>Meus dados → Trocar de pasta</strong>, selecione a pasta que contém <code>plano2027.sqlite</code>. Se tiver um backup, use Restaurar backup. Não há importação automática de outras versões.</p></details>
+<details><summary>Onde ficam minhas anotações?</summary><p>Por padrão, na pasta <code>%APPDATA%\LifeOS\Caderno</code> do seu usuário do Windows. Use <strong>Meus dados → Criar backup</strong> antes de trocar de computador. A base e as cópias não são criptografadas. Guarde os PDFs separadamente.</p></details>
+</div></div></section>
+<footer><div class="wrap"><strong>LifeOS · Português do Brasil</strong><a data-download href="https://github.com/italopabloferreria/LifeOS-Windows/releases/latest/download/LifeOS.exe" download="LifeOS.exe">Baixar LifeOS.exe ↓</a></div></footer>
+<script>
+const buttons=document.querySelectorAll('[data-img]'),screenLink=document.querySelector('.screen');
+buttons.forEach(button=>button.addEventListener('click',()=>{
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ screenLink.href='assets/'+button.dataset.img+'.png';
+ const img=screenLink.querySelector('img'); img.src=screenLink.href;img.alt='Ampliar a tela '+button.textContent+' do LifeOS';
+}));
+if(location.protocol==='file:') document.querySelectorAll('[data-download]').forEach(a=>a.href='../release/LifeOS.exe');
+</script>
+</body>
+</html>
