@@ -54,6 +54,20 @@ internal static class Program
                 window.Width=1250; window.Height=850;
                 var content=(FrameworkElement)window.Content;
                 window.UpdateLayout();
+                void TourClick(MainWindow owner,string name)
+                {
+                    var b=(Button)owner.FindName(name);
+                    if(!b.IsVisible||!b.IsEnabled)throw new Exception("Tutorial: controle não disponível "+name);
+                    b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));owner.UpdateLayout();
+                }
+                bool TourOpen(MainWindow owner)=>((Grid)owner.FindName("TourLayer")).IsVisible;
+                if(!TourOpen(window) || ((Button)window.FindName("StudiesNav")).IsEnabled) throw new Exception("Tutorial não abriu isolado.");
+                TourClick(window,"TourSkip");
+                if(TourOpen(window))throw new Exception("Não pulou o tutorial.");
+                TourClick(window,"SettingsNav");TourClick(window,"ReplayTour");
+                TourClick(window,"TourNext");TourClick(window,"TourBack");
+                if(((ProgressBar)window.FindName("TourProgress")).Value!=1)throw new Exception("Voltar não funcionou.");
+                TourClick(window,"TourSkip");TourClick(window,"DashboardNav");
                 if(((ScrollViewer)window.FindName("DashboardScroll")).Visibility!=Visibility.Visible)
                     throw new InvalidOperationException("Dashboard não abre como tela inicial.");
                 Save(content,Path.Combine(root,"LifeOS-Dashboard.png"));
@@ -516,6 +530,16 @@ internal static class Program
                 Environment.SetEnvironmentVariable("PLANO2027_TEST_PROFILE",Path.Combine(root,"vazio"));
                 var empty=new MainWindow {Width=1080,Height=740};
                 empty.Show(); empty.UpdateLayout();
+                if(!TourOpen(empty))throw new Exception("Guia omitido no perfil novo.");
+                Save((FrameworkElement)empty.Content,Path.Combine(root,"LifeOS-Tutorial.png"));
+                empty.Width=880;empty.Height=570;empty.UpdateLayout();
+                for(int step=1;step<=4;step++){
+                    if(((ProgressBar)empty.FindName("TourProgress")).Value!=step)throw new Exception("Etapa incorreta.");
+                    if(step==3)Save((FrameworkElement)empty.Content,Path.Combine(root,"LifeOS-Tutorial-compacto.png"));
+                    TourClick(empty,"TourNext");
+                }
+                if(TourOpen(empty))throw new Exception("Tutorial permaneceu aberto.");
+                empty.Width=1080;empty.Height=740;empty.UpdateLayout();
                 if(((ItemsControl)empty.FindName("Agenda")).Items.Count!=0) throw new Exception("O perfil inicial não está vazio.");
                 Save((FrameworkElement)empty.Content,Path.Combine(root,"LifeOS-Vazio.png"));
                 if(((TextBox)empty.FindName("QuickNote")).Text!="" || ((ItemsControl)empty.FindName("Pending")).Items.Count!=0)throw new Exception("Notas ou pendências de outro perfil.");
@@ -523,6 +547,7 @@ internal static class Program
                 empty.Close();
                 var again=new MainWindow();
                 again.Show();again.UpdateLayout();
+                if(TourOpen(again))throw new Exception("Guia reapareceu no mesmo perfil.");
                 if(((TextBox)again.FindName("QuickNote")).Text!="Registro de teste novo")throw new Exception("Nota do novo perfil se perdeu.");
                 again.Close();
                 Environment.SetEnvironmentVariable("LIFEOS_PROFILE",null);

@@ -71,6 +71,9 @@ public partial class MainWindow : Window
             NoteDate.SelectedDate = DateTime.Today;
             SetNavigation(DashboardNav);
             Refresh();
+#if !LIFEOS_PREVIEW
+            if(!File.Exists(TourMarker)) ShowTour();
+#endif
             timer.Tick += (_,_) => Run(() => UpdateClock(Today));
             timer.Start();
             Activated += (_,_) => Run(() => UpdateClock(Today));
@@ -164,6 +167,20 @@ public partial class MainWindow : Window
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
+        if (TourLayer.Visibility==Visibility.Visible)
+        {
+            if(e.Key is Key.Escape or Key.Left or Key.Right)
+            {
+                e.Handled=true;
+                if(!e.IsRepeat) {
+                    if(e.Key==Key.Escape) CloseTour();
+                    else if(e.Key==Key.Left) TourBack_Click(sender,e);
+                    else TourNext_Click(sender,e);
+                }
+            }
+            else if(Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) e.Handled=true;
+            return;
+        }
         if (Keyboard.Modifiers != ModifierKeys.Control) return;
         switch (e.Key)
         {

@@ -9,7 +9,7 @@
   <a href="https://github.com/italopabloferreria/LifeOS-Windows/releases/latest/download/LifeOS.exe"><img width="305" src="docs/assets/baixar.svg" alt="Baixar LifeOS.exe para Windows x64"></a>
 </p>
 <p align="center">
-  Windows x64 · 45,3 MB · v0.7.1<br>
+  Windows x64 · 45,3 MB · v0.7.2<br>
   <a href="#primeiros-passos">Como instalar</a> &nbsp; · &nbsp;
   <a href="#conheça-o-caderno">Conheça as telas</a> &nbsp; · &nbsp;
   <a href="#seus-dados">Privacidade e backup</a> &nbsp; · &nbsp;
@@ -24,16 +24,17 @@
 
 1. Baixe **[LifeOS.exe](https://github.com/italopabloferreria/LifeOS-Windows/releases/latest/download/LifeOS.exe)** nos arquivos da [última versão](https://github.com/italopabloferreria/LifeOS-Windows/releases/latest). Não é necessário baixar o código nem instalar .NET à parte.
 2. Execute o instalador, escolha a pasta e marque se quer um atalho na Área de Trabalho. Abra o **LifeOS** no Menu Iniciar.
-3. Em **Hoje**, digite uma tarefa e pressione Enter. Para incluir um horário, escreva, por exemplo, `14:30 Ler um capítulo`. Você também pode deixar a hora em branco.
-4. Em **Calendário**, abra uma data para planejar o dia. Para começar a estudar, vá a **Estudos** e escolha uma pasta com seus próprios PDFs.
+3. Na primeira abertura, siga o [tutorial de quatro passos](docs/assets/tutorial.png) ou clique em **Pular tutorial**. Depois, ele fica em **Configurações → Rever tutorial**. O guia não adiciona dados ao seu caderno.
+4. Em **Hoje**, digite uma tarefa e pressione Enter. Para incluir um horário, escreva, por exemplo, `14:30 Ler um capítulo`. Você também pode deixar a hora em branco.
+5. Em **Calendário**, abra uma data para planejar o dia. Para começar a estudar, vá a **Estudos** e escolha uma pasta com seus próprios PDFs.
 
-**Windows 10/11 x64 · 0.7.1 · 45,3 MB.** Instalador ainda sem assinatura digital. Verifique a origem e confira o SHA-256 antes de executar. No PowerShell, dentro da pasta do download:
+**Windows 10/11 x64 · 0.7.2 · 45,3 MB.** Instalador ainda sem assinatura digital. Verifique a origem e confira o SHA-256 antes de executar. No PowerShell, dentro da pasta do download:
 
 ```powershell
 Get-FileHash .\LifeOS.exe -Algorithm SHA256
 ```
 
-SHA-256 de **0.7.1**: `9A0D4A48D786EB1D5A564152C5084DB18DADEE85306521482713A3210E8AA822`
+SHA-256 de **0.7.2**: `6DA5826EE494AB7B3DBE491ACFC74FC08676B5089A61E5DB65320BA65A2C997B`
 
 ## Conheça o caderno
 
