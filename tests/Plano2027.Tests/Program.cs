@@ -53,6 +53,44 @@ try
     bool closedEdit=false;
     try { j.EditOpenTask(id,"Inválida","Outra",sat,null,null,mon); } catch (InvalidOperationException) { closedEdit=true; }
     Check(closedEdit && j.Tasks(mon,"done").Single().Title=="Tarefa fictícia","edição recusada após conclusão");
+    var helper=new Journal(Path.Combine(root,"auxiliar.sqlite"));
+    var leap=new DateOnly(2028,2,29);
+    Check(Journal.DaysInYear(2028)==366 && Journal.DaysInYear(2027)==365,"mapa anual e fevereiro");
+    helper.SetEmotion(leap,8,leap);
+    Check(new Journal(helper.DatabasePath).ReadRhythm().MoodText(leap)=="Ansiedade","detalhe anual persistente");
+    helper.SetMood(leap,4,leap);
+    Check(helper.ReadRhythm().MoodText(leap)=="Bem","carinha substitui emoção");
+    helper.SetMood(leap,null,leap);
+    Check(helper.ReadRhythm().MoodText(leap)=="Sem registro","limpar dia apaga detalhe");
+    helper.SetEmotion(leap,6,leap);
+    helper.SaveNote(leap,"Conteúdo restrito");
+    helper.SaveProject(new(0,"Encontro",leap.AddDays(2),"Conferir sala",false));
+    helper.SaveProject(new(0,"Finalizado",null,"",true));
+    helper.AddTask("Preparar lista","Pessoal",leap,null,leap,"interno.pdf");
+    var prompt=helper.PrepareQuestion(leap,"O que priorizar?",new(true,true,false,false,false));
+    Check(prompt.Contains("Encontro") && prompt.Contains("02/03/2028") && !prompt.Contains("Finalizado") && !prompt.Contains("restrito") && !prompt.Contains("Motivação") && !prompt.Contains(".pdf"),"prévia com prazo, sem diário, humor ou arquivo");
+    var full=helper.PrepareQuestion(leap,"Olá",new(false,false,false,true,true));
+    Check(full.Contains("restrito")&&full.Contains("Motivação")&&!full.Contains("Encontro"),"consentimentos independentes");
+    var copy=Path.Combine(root,"suporte.sqlite");
+    helper.Backup(copy);
+    var fromCopy=new Journal(Path.Combine(root,"outra.sqlite"));
+    fromCopy.Restore(copy);
+    Check(fromCopy.Projects().Count==2 && fromCopy.ReadRhythm().MoodText(leap)=="Motivação","backup de projetos e emoções");
+    var fake=new TestAssistantHandler();
+    using var http=new HttpClient(fake);
+    var assistant=new Assistant(http);
+    var credential=Guid.NewGuid().ToString("N");
+    foreach(var p in Assistant.Providers){
+        var answer=await assistant.Ask(p,p.Model,credential,null,default);
+        Check(answer=="OK" && fake.Address==p.Endpoint && fake.Message==Assistant.Probe && fake.Authorized!=p.Local && !fake.Raw.Contains(credential),"teste isolado: "+p.Name);
+        await assistant.Ask(p,p.Model,credential,prompt,default);
+        Check(fake.Message==prompt,"envio exato da prévia simulada");
+    }
+    fake.Refuse=true;
+    bool denied=false;
+    try{await assistant.Ask(Assistant.Providers[1],"modelo",credential,null,default);}
+    catch(InvalidOperationException ex){denied=ex.Message.Contains("recusada")&&!ex.Message.Contains(credential);}
+    Check(denied,"erro de autenticação sem revelar chave");
     Console.WriteLine($"{assertions} verificações passaram.");
 }
 finally { if(Directory.Exists(root)) Directory.Delete(root,true); }
@@ -72,7 +110,7 @@ try
     using(var db=new Microsoft.Data.Sqlite.SqliteConnection("Data Source="+legacy+";Pooling=False"))
     {
         db.Open(); using var downgrade=db.CreateCommand();
-        downgrade.CommandText="DROP TABLE IF EXISTS garden_care; DROP TABLE IF EXISTS cycle_queue; DROP TABLE IF EXISTS active_notes; DROP TABLE IF EXISTS study_energy; DROP TABLE IF EXISTS review_steps; DELETE FROM meta WHERE key IN ('cycle','garden_care'); DROP TABLE IF EXISTS study_block_checks; DROP TABLE IF EXISTS daily_mood; DROP TABLE IF EXISTS manual_focus; DROP TABLE IF EXISTS review_history; DROP TABLE IF EXISTS study_origins; DROP TABLE IF EXISTS study_track; DROP TABLE IF EXISTS study_practice; DROP TABLE IF EXISTS study_plans; DELETE FROM meta WHERE key IN ('rhythm','study_track'); DROP TABLE IF EXISTS spaced_reviews; DROP TABLE IF EXISTS study_sessions; DROP TABLE IF EXISTS study_pdfs; DROP TABLE IF EXISTS study_subjects; DROP TABLE IF EXISTS study_collections; DROP TABLE IF EXISTS weekly_review_items; DROP TABLE IF EXISTS weekly_reviews; DROP TABLE IF EXISTS plant_task_credits; ALTER TABLE tasks DROP COLUMN plant_id; DROP TABLE garden_plants; DROP TABLE dump_items; DROP TABLE pillar_ratings; PRAGMA user_version=1;"; downgrade.ExecuteNonQuery();
+        downgrade.CommandText="DROP TABLE IF EXISTS mood_details; DROP TABLE IF EXISTS personal_projects; DELETE FROM meta WHERE key='support'; DROP TABLE IF EXISTS garden_care; DROP TABLE IF EXISTS cycle_queue; DROP TABLE IF EXISTS active_notes; DROP TABLE IF EXISTS study_energy; DROP TABLE IF EXISTS review_steps; DELETE FROM meta WHERE key IN ('cycle','garden_care'); DROP TABLE IF EXISTS study_block_checks; DROP TABLE IF EXISTS daily_mood; DROP TABLE IF EXISTS manual_focus; DROP TABLE IF EXISTS review_history; DROP TABLE IF EXISTS study_origins; DROP TABLE IF EXISTS study_track; DROP TABLE IF EXISTS study_practice; DROP TABLE IF EXISTS study_plans; DELETE FROM meta WHERE key IN ('rhythm','study_track'); DROP TABLE IF EXISTS spaced_reviews; DROP TABLE IF EXISTS study_sessions; DROP TABLE IF EXISTS study_pdfs; DROP TABLE IF EXISTS study_subjects; DROP TABLE IF EXISTS study_collections; DROP TABLE IF EXISTS weekly_review_items; DROP TABLE IF EXISTS weekly_reviews; DROP TABLE IF EXISTS plant_task_credits; ALTER TABLE tasks DROP COLUMN plant_id; DROP TABLE garden_plants; DROP TABLE dump_items; DROP TABLE pillar_ratings; PRAGMA user_version=1;"; downgrade.ExecuteNonQuery();
     }
     var mig=new Journal(legacy);
     if(mig.Note(day)!="nota sintética" || mig.Tasks(day,"agenda").Count!=1)
@@ -91,7 +129,7 @@ try
     using(var db=new Microsoft.Data.Sqlite.SqliteConnection("Data Source="+oldAgain+";Pooling=False"))
     {
         db.Open(); using var downgrade=db.CreateCommand();
-        downgrade.CommandText="DROP TABLE IF EXISTS garden_care; DROP TABLE IF EXISTS cycle_queue; DROP TABLE IF EXISTS active_notes; DROP TABLE IF EXISTS study_energy; DROP TABLE IF EXISTS review_steps; DELETE FROM meta WHERE key IN ('cycle','garden_care'); DROP TABLE IF EXISTS study_block_checks; DROP TABLE IF EXISTS daily_mood; DROP TABLE IF EXISTS manual_focus; DROP TABLE IF EXISTS review_history; DROP TABLE IF EXISTS study_origins; DROP TABLE IF EXISTS study_track; DROP TABLE IF EXISTS study_practice; DROP TABLE IF EXISTS study_plans; DELETE FROM meta WHERE key IN ('rhythm','study_track'); DROP TABLE IF EXISTS spaced_reviews; DROP TABLE IF EXISTS study_sessions; DROP TABLE IF EXISTS study_pdfs; DROP TABLE IF EXISTS study_subjects; DROP TABLE IF EXISTS study_collections; DROP TABLE IF EXISTS weekly_review_items; DROP TABLE IF EXISTS weekly_reviews; DROP TABLE IF EXISTS plant_task_credits; ALTER TABLE tasks DROP COLUMN plant_id; DROP TABLE garden_plants; DROP TABLE dump_items; DROP TABLE pillar_ratings; PRAGMA user_version=1;"; downgrade.ExecuteNonQuery();
+        downgrade.CommandText="DROP TABLE IF EXISTS mood_details; DROP TABLE IF EXISTS personal_projects; DELETE FROM meta WHERE key='support'; DROP TABLE IF EXISTS garden_care; DROP TABLE IF EXISTS cycle_queue; DROP TABLE IF EXISTS active_notes; DROP TABLE IF EXISTS study_energy; DROP TABLE IF EXISTS review_steps; DELETE FROM meta WHERE key IN ('cycle','garden_care'); DROP TABLE IF EXISTS study_block_checks; DROP TABLE IF EXISTS daily_mood; DROP TABLE IF EXISTS manual_focus; DROP TABLE IF EXISTS review_history; DROP TABLE IF EXISTS study_origins; DROP TABLE IF EXISTS study_track; DROP TABLE IF EXISTS study_practice; DROP TABLE IF EXISTS study_plans; DELETE FROM meta WHERE key IN ('rhythm','study_track'); DROP TABLE IF EXISTS spaced_reviews; DROP TABLE IF EXISTS study_sessions; DROP TABLE IF EXISTS study_pdfs; DROP TABLE IF EXISTS study_subjects; DROP TABLE IF EXISTS study_collections; DROP TABLE IF EXISTS weekly_review_items; DROP TABLE IF EXISTS weekly_reviews; DROP TABLE IF EXISTS plant_task_credits; ALTER TABLE tasks DROP COLUMN plant_id; DROP TABLE garden_plants; DROP TABLE dump_items; DROP TABLE pillar_ratings; PRAGMA user_version=1;"; downgrade.ExecuteNonQuery();
     }
     var preserved=j2.Restore(oldAgain);
     if(j2.Note(day)!="nota sintética" || j2.Garden().Count!=0 || new Journal(preserved).Garden().Count!=1)
@@ -103,7 +141,7 @@ try
     using(var db=new Microsoft.Data.Sqlite.SqliteConnection("Data Source="+v2+";Pooling=False"))
     {
         db.Open(); using var downgrade=db.CreateCommand();
-        downgrade.CommandText="DROP TABLE IF EXISTS garden_care; DROP TABLE IF EXISTS cycle_queue; DROP TABLE IF EXISTS active_notes; DROP TABLE IF EXISTS study_energy; DROP TABLE IF EXISTS review_steps; DELETE FROM meta WHERE key IN ('cycle','garden_care'); DROP TABLE IF EXISTS study_block_checks; DROP TABLE IF EXISTS daily_mood; DROP TABLE IF EXISTS manual_focus; DROP TABLE IF EXISTS review_history; DROP TABLE IF EXISTS study_origins; DROP TABLE IF EXISTS study_track; DROP TABLE IF EXISTS study_practice; DROP TABLE IF EXISTS study_plans; DELETE FROM meta WHERE key IN ('rhythm','study_track'); DROP TABLE IF EXISTS spaced_reviews; DROP TABLE IF EXISTS study_sessions; DROP TABLE IF EXISTS study_pdfs; DROP TABLE IF EXISTS study_subjects; DROP TABLE IF EXISTS study_collections; DROP TABLE IF EXISTS weekly_review_items; DROP TABLE IF EXISTS weekly_reviews; DROP TABLE IF EXISTS plant_task_credits; ALTER TABLE tasks DROP COLUMN plant_id; DROP TABLE dump_items; DROP TABLE pillar_ratings; PRAGMA user_version=2;"; downgrade.ExecuteNonQuery();
+        downgrade.CommandText="DROP TABLE IF EXISTS mood_details; DROP TABLE IF EXISTS personal_projects; DELETE FROM meta WHERE key='support'; DROP TABLE IF EXISTS garden_care; DROP TABLE IF EXISTS cycle_queue; DROP TABLE IF EXISTS active_notes; DROP TABLE IF EXISTS study_energy; DROP TABLE IF EXISTS review_steps; DELETE FROM meta WHERE key IN ('cycle','garden_care'); DROP TABLE IF EXISTS study_block_checks; DROP TABLE IF EXISTS daily_mood; DROP TABLE IF EXISTS manual_focus; DROP TABLE IF EXISTS review_history; DROP TABLE IF EXISTS study_origins; DROP TABLE IF EXISTS study_track; DROP TABLE IF EXISTS study_practice; DROP TABLE IF EXISTS study_plans; DELETE FROM meta WHERE key IN ('rhythm','study_track'); DROP TABLE IF EXISTS spaced_reviews; DROP TABLE IF EXISTS study_sessions; DROP TABLE IF EXISTS study_pdfs; DROP TABLE IF EXISTS study_subjects; DROP TABLE IF EXISTS study_collections; DROP TABLE IF EXISTS weekly_review_items; DROP TABLE IF EXISTS weekly_reviews; DROP TABLE IF EXISTS plant_task_credits; ALTER TABLE tasks DROP COLUMN plant_id; DROP TABLE dump_items; DROP TABLE pillar_ratings; PRAGMA user_version=2;"; downgrade.ExecuteNonQuery();
     }
     var v3=new Journal(v2);
     if(v3.Garden().Count!=1 || v3.Dump().Count!=0 || v3.PillarRatings().Count!=0)
@@ -128,7 +166,7 @@ try
     using(var db=new Microsoft.Data.Sqlite.SqliteConnection("Data Source="+v3Legacy+";Pooling=False"))
     {
         db.Open(); using var downgrade=db.CreateCommand();
-        downgrade.CommandText="DROP TABLE IF EXISTS garden_care; DROP TABLE IF EXISTS cycle_queue; DROP TABLE IF EXISTS active_notes; DROP TABLE IF EXISTS study_energy; DROP TABLE IF EXISTS review_steps; DELETE FROM meta WHERE key IN ('cycle','garden_care'); DROP TABLE IF EXISTS study_block_checks; DROP TABLE IF EXISTS daily_mood; DROP TABLE IF EXISTS manual_focus; DROP TABLE IF EXISTS review_history; DROP TABLE IF EXISTS study_origins; DROP TABLE IF EXISTS study_track; DROP TABLE IF EXISTS study_practice; DROP TABLE IF EXISTS study_plans; DELETE FROM meta WHERE key IN ('rhythm','study_track'); DROP TABLE IF EXISTS spaced_reviews; DROP TABLE IF EXISTS study_sessions; DROP TABLE IF EXISTS study_pdfs; DROP TABLE IF EXISTS study_subjects; DROP TABLE IF EXISTS study_collections; DROP TABLE IF EXISTS weekly_review_items; DROP TABLE IF EXISTS weekly_reviews; DROP TABLE IF EXISTS plant_task_credits; ALTER TABLE tasks DROP COLUMN plant_id; PRAGMA user_version=3;"; downgrade.ExecuteNonQuery();
+        downgrade.CommandText="DROP TABLE IF EXISTS mood_details; DROP TABLE IF EXISTS personal_projects; DELETE FROM meta WHERE key='support'; DROP TABLE IF EXISTS garden_care; DROP TABLE IF EXISTS cycle_queue; DROP TABLE IF EXISTS active_notes; DROP TABLE IF EXISTS study_energy; DROP TABLE IF EXISTS review_steps; DELETE FROM meta WHERE key IN ('cycle','garden_care'); DROP TABLE IF EXISTS study_block_checks; DROP TABLE IF EXISTS daily_mood; DROP TABLE IF EXISTS manual_focus; DROP TABLE IF EXISTS review_history; DROP TABLE IF EXISTS study_origins; DROP TABLE IF EXISTS study_track; DROP TABLE IF EXISTS study_practice; DROP TABLE IF EXISTS study_plans; DELETE FROM meta WHERE key IN ('rhythm','study_track'); DROP TABLE IF EXISTS spaced_reviews; DROP TABLE IF EXISTS study_sessions; DROP TABLE IF EXISTS study_pdfs; DROP TABLE IF EXISTS study_subjects; DROP TABLE IF EXISTS study_collections; DROP TABLE IF EXISTS weekly_review_items; DROP TABLE IF EXISTS weekly_reviews; DROP TABLE IF EXISTS plant_task_credits; ALTER TABLE tasks DROP COLUMN plant_id; PRAGMA user_version=3;"; downgrade.ExecuteNonQuery();
     }
     var v4=new Journal(v3Legacy);
     if(v4.Dump().Count!=1 || v4.Garden().Count!=1 || v4.PillarRatings()["Estudos"]!=10)
@@ -433,7 +471,7 @@ try
     using(var downgrade=new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={sj.DatabasePath};Pooling=False"))
     {
         downgrade.Open();using var strip=downgrade.CreateCommand();
-        strip.CommandText="DROP TABLE study_block_checks;DROP TABLE manual_focus;DROP TABLE daily_mood;DROP TABLE review_history;DELETE FROM meta WHERE key='rhythm';";
+        strip.CommandText="DROP TABLE mood_details;DROP TABLE personal_projects;DELETE FROM meta WHERE key='support';DROP TABLE study_block_checks;DROP TABLE manual_focus;DROP TABLE daily_mood;DROP TABLE review_history;DELETE FROM meta WHERE key='rhythm';";
         strip.ExecuteNonQuery();
     }
     var recovered=new Journal(sj.DatabasePath);
@@ -443,3 +481,20 @@ try
     Console.WriteLine("OK: estudos v5 (importação de pasta, ordem natural, páginas PDF, plantas automáticas, Pomodoro e revisão espaçada sem domingo)");
 }
 finally { if(Directory.Exists(gardenQaDir)) Directory.Delete(gardenQaDir,true); }
+
+sealed class TestAssistantHandler:HttpMessageHandler
+{
+    public string? Message,Address;
+    public string Raw="";
+    public bool Authorized,Refuse;
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken cancel)
+    {
+        Raw=await request.Content!.ReadAsStringAsync(cancel);
+        using var json=System.Text.Json.JsonDocument.Parse(Raw);
+        Message=json.RootElement.GetProperty("messages").EnumerateArray().Last().GetProperty("content").GetString();
+        Address=request.RequestUri!.ToString();Authorized=request.Headers.Authorization!=null;
+        return new HttpResponseMessage(Refuse?System.Net.HttpStatusCode.Unauthorized:System.Net.HttpStatusCode.OK){
+            Content=new StringContent("""{"choices":[{"message":{"content":"OK"}}]}""")
+        };
+    }
+}

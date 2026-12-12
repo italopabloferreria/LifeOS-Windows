@@ -55,7 +55,10 @@ public partial class MainWindow
         var growing = db.Garden().Count(p => p.Completed < p.Goal);
         var rhythm=db.ReadRhythm();
         var mood=rhythm.Moods.GetValueOrDefault(shownToday);
-        TodayRhythm.Text=(mood>0?"Humor: "+MoodNames[mood]:"Registrar humor")+"   ·   "+StreakText(rhythm.Streak(shownToday).Current);
+        TodayRhythm.Text=(mood>0?"Humor: "+rhythm.MoodText(shownToday):"Registrar humor")+"   ·   "+StreakText(rhythm.Streak(shownToday).Current);
+        var deadline=db.Projects().FirstOrDefault(p=>!p.Done&&p.Deadline!=null);
+        ProjectShortcut.Visibility=deadline==null?Visibility.Collapsed:Visibility.Visible;
+        NextDeadline.Text=deadline==null?"":$"Prazo {deadline.Deadline:dd/MM}   ·   {deadline.Name}   →";
         var plan=db.Plan();
         StudyShortcut.Visibility=plan is null?Visibility.Collapsed:Visibility.Visible;
         if(plan!=null)
@@ -222,6 +225,7 @@ public partial class MainWindow
         WeekRangeLabel.Text = start.ToString("d MMM",PtBr) + "  —  " + end.ToString("d MMM yyyy",PtBr);
         WeekSummary.Text = $"{tasks.Count} em aberto   ·   {completed} concluídas";
         var routine=journal.Plan();
+        var deadlines=journal.Projects().Where(p=>!p.Done).ToLookup(p=>p.Deadline);
         DashboardWeekList.Children.Clear();
         for (int i = 0; i < 7; i++)
         {
@@ -252,6 +256,7 @@ public partial class MainWindow
                 link.Margin=new Thickness(0,3,0,10);
                 agenda.Children.Add(link);
             }
+            foreach(var due in deadlines[day])agenda.Children.Add(DeadlineLink(due));
             if (items.Count>0)
                 agenda.Children.Add(new ItemsControl { ItemsSource=items,ItemTemplate=(DataTemplate)FindResource("PlanRow"),Margin=new Thickness(0,-7,8,0) });
             else if(agenda.Children.Count==0) agenda.Children.Add(Label(day.DayOfWeek == DayOfWeek.Sunday ? "Domingo livre" : "Sem tarefas abertas",13,"#69796D",false,new(0,10,0,7)));

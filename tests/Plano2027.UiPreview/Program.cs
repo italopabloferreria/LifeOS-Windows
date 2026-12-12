@@ -61,7 +61,7 @@ internal static class Program
                     b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));owner.UpdateLayout();
                 }
                 bool TourOpen(MainWindow owner)=>((Grid)owner.FindName("TourLayer")).IsVisible;
-                if(!TourOpen(window) || ((Button)window.FindName("StudiesNav")).IsEnabled) throw new Exception("Tutorial não abriu isolado.");
+                if(!TourOpen(window) || ((Button)window.FindName("StudiesNav")).IsHitTestVisible) throw new Exception("Tutorial não abriu isolado.");
                 TourClick(window,"TourSkip");
                 if(TourOpen(window))throw new Exception("Não pulou o tutorial.");
                 TourClick(window,"SettingsNav");TourClick(window,"ReplayTour");
@@ -411,6 +411,18 @@ internal static class Program
                 Click("PrevMonth");Click("ThisMonth"); Click("MoodMap");
                 ((Border)window.FindName("NoticePanel")).Visibility=Visibility.Collapsed;
                 Save(content,Path.Combine(root,"LifeOS-Humor.png"));
+                Click("YearToggle");
+                var yearGrid=(UniformGrid)window.FindName("YearPixels");
+                var yearButtons=yearGrid.Children.OfType<Button>().ToList();
+                if(yearButtons.Count!=Journal.DaysInYear(today.Year) || !((UniformGrid)window.FindName("MoodOptions")).IsVisible)throw new Exception("Ano em pixels incompleto ou obstruiu os emojis.");
+                var dayPixel=yearButtons.Single(b=>Equals(b.Tag,today));
+                ((Button)((UniformGrid)window.FindName("PixelChoices")).Children[5]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                window.UpdateLayout();
+                if(fixture.ReadRhythm().MoodText(today)!="Motivação")throw new Exception("Emoção não registrada.");
+                Save(content,Path.Combine(root,"LifeOS-Pixels.png"));
+                ((Button)moodOptions.Children[4]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if(fixture.ReadRhythm().Details.ContainsKey(today))throw new Exception("Emoji não atualizou pixel.");
+                Click("PrevYear");Click("YearToday");Click("YearToggle");
                 Click("StudyMap");
                 Save(content,Path.Combine(root,"LifeOS-Trackers.png"));
                 window.Width=880; window.Height=690;window.UpdateLayout();
@@ -428,6 +440,38 @@ internal static class Program
                 if(!((StackPanel)window.FindName("LibraryView")).IsVisible || ((ComboBox)window.FindName("SubjectPicker")).SelectedIndex<=0)
                     throw new Exception("Gráfico não abriu a matéria.");
                 Click("LearnTab");window.UpdateLayout();
+                Click("AssistantNav");
+                window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(()=>{
+                    var dlg=Application.Current.Windows.OfType<Window>().Single(w=>w.Owner==window);
+                    var panel=(StackPanel)dlg.Content;
+                    panel.Children.OfType<TextBox>().First().Text="Clube de leitura";
+                    panel.Children.OfType<DatePicker>().First().SelectedDate=DateTime.Today.AddDays(3);
+                    panel.Children.OfType<TextBox>().Last().Text="Escolher os capítulos para o encontro";
+                    panel.Children.OfType<Button>().Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                }));
+                Click("AddProject");
+                var projectsOpt=(CheckBox)window.FindName("IncludeProjects");projectsOpt.IsChecked=true;
+                Click("PrepareAi");
+                var preview=(TextBox)window.FindName("AiPreview");
+                if(!preview.Text.Contains("Clube de leitura")||preview.Text.Contains("Diário ("))throw new Exception("Filtro de dados de IA falhou.");
+                Save(content,Path.Combine(root,"LifeOS-Assistente.png"));
+                Click("ConfigureAi");
+                var provider=(ComboBox)window.FindName("AiProvider");
+                provider.SelectedIndex=1;window.UpdateLayout();
+                if(preview.Text!="")throw new Exception("Prévia não descartada ao mudar provedor.");
+                Save(content,Path.Combine(root,"LifeOS-Provedor.png"));
+                Click("AssistantNav");
+                if(((CheckBox)window.FindName("IncludeDiary")).IsEnabled || ((CheckBox)window.FindName("IncludeMood")).IsEnabled)
+                    throw new Exception("Dados pessoais habilitados para Google.");
+                Click("ConfigureAi");provider.SelectedIndex=0;
+                Click("DashboardNav");
+                if(!((TextBlock)window.FindName("NextDeadline")).Text.Contains("Clube de leitura"))throw new Exception("Prazo não exibido em Hoje.");
+                Click("WeekNav"); Click("MonthViewButton"); Click("CalendarToday");
+                var dayDue=((UniformGrid)window.FindName("CalendarCells")).Children.OfType<Button>().FirstOrDefault(b=>Equals(b.Tag,today.AddDays(3)));
+                if(dayDue!=null){
+                    dayDue.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));window.UpdateLayout();
+                    if(((StackPanel)window.FindName("DateProjects")).Children.Count!=1)throw new Exception("Prazo não chegou à data.");
+                }
                 Click("DashboardNav");Click("StartNow");
                 if(!((TextBlock)window.FindName("PomodoroClock")).Text.StartsWith("15:"))throw new Exception("Atalho não iniciou 15 min.");
                 Click("PomodoroStartPause");
@@ -533,10 +577,17 @@ internal static class Program
                 if(!TourOpen(empty))throw new Exception("Guia omitido no perfil novo.");
                 Save((FrameworkElement)empty.Content,Path.Combine(root,"LifeOS-Tutorial.png"));
                 empty.Width=880;empty.Height=570;empty.UpdateLayout();
-                for(int step=1;step<=4;step++){
+                for(int step=1;step<=12;step++){
                     if(((ProgressBar)empty.FindName("TourProgress")).Value!=step)throw new Exception("Etapa incorreta.");
                     if(step==3)Save((FrameworkElement)empty.Content,Path.Combine(root,"LifeOS-Tutorial-compacto.png"));
-                    TourClick(empty,"TourNext");
+                    var spotlight=(Button)empty.FindName("TourSpot");
+                    var tip=(Border)empty.FindName("TourTip");
+                    var hole=new Rect(Canvas.GetLeft(spotlight),Canvas.GetTop(spotlight),spotlight.ActualWidth,spotlight.ActualHeight);
+                    var callout=new Rect(Canvas.GetLeft(tip),Canvas.GetTop(tip),tip.ActualWidth,tip.ActualHeight);
+                    if(hole.Width<10 || hole.Height<10 || callout.IntersectsWith(hole))
+                        throw new Exception($"Destaque inválido na etapa {step}: {hole} / {callout}");
+                    if(step is 4 or 7 or 9 or 11)Save((FrameworkElement)empty.Content,Path.Combine(root,$"Tour-{step}.png"));
+                    TourClick(empty,step%2==0?"TourNext":"TourSpot");
                 }
                 if(TourOpen(empty))throw new Exception("Tutorial permaneceu aberto.");
                 empty.Width=1080;empty.Height=740;empty.UpdateLayout();

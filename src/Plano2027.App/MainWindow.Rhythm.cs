@@ -12,7 +12,7 @@ public partial class MainWindow
     private DateOnly? rhythmDay;
     private bool moodMap;
     private DateOnly SelectedDay=>rhythmDay??shownToday;
-    private static readonly string[] MoodNames=["Sem registro","Péssimo","Ruim","Regular","Bem","Ótimo"];
+    private static readonly string[] MoodNames=Journal.Levels;
     private static readonly string[] MoodColors=["#F0F1ED","#EAA98F","#F2C294","#EFD795","#B6D8AA","#7FBCA1"];
     private static readonly string[] Weekdays=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
     private static string StreakText(int n)=>n==1?"1 dia de estudo":$"{n} dias de estudo";
@@ -21,7 +21,7 @@ public partial class MainWindow
     private static readonly Thickness Zero=new(0);
 
     private void Rhythm_Click(object sender,RoutedEventArgs e)=>Run(()=>{
-        rhythmDay=null; SetNavigation(RhythmNav); RefreshRhythm(); RhythmScroll.ScrollToTop();
+        showYear=false;rhythmDay=null; SetNavigation(RhythmNav); RefreshRhythm(); RhythmScroll.ScrollToTop();
     });
     private void PrevMonth_Click(object sender,RoutedEventArgs e)=>ShowDay(SelectedDay.AddMonths(-1));
     private void NextMonth_Click(object sender,RoutedEventArgs e)=>ShowDay(SelectedDay.AddMonths(1));
@@ -83,7 +83,8 @@ public partial class MainWindow
         var mood=stats.Moods.GetValueOrDefault(date);
         RhythmDate.Text=LongDate(date);
         MoodHeading.Text=date==shownToday?"Como você está?":$"Como foi {date:dd/MM}?";
-        MoodFeedback.Text=mood==0?"Escolha um rosto para registrar o dia.":$"{date:dd/MM}  ·  {MoodNames[mood]}   ·   salvo neste caderno";
+        MoodFeedback.Text=mood==0?"Escolha uma carinha.":$"{date:dd/MM}  ·  {stats.MoodText(date)}  ·  salvo";
+        RenderYear(stats);
         ClearMood.IsEnabled=mood!=0;
         MoodOptions.Children.Clear();
         for(int i=1;i<=5;i++)
@@ -135,11 +136,11 @@ public partial class MainWindow
             bool active=days.Contains(day);
             bool future=day>shownToday;
             if(active)activeDays++; if(value>0)entries++;
-            string fill=moodMap && value>0?MoodColors[value]:!moodMap && active?TimeColor(mins):
+            string fill=moodMap && value>0?PixelColor(stats,day):!moodMap && active?TimeColor(mins):
                 future?"#FAFAF8":day.DayOfWeek==DayOfWeek.Sunday?"#F5EFE4":"#F0F3EF";
             var mark=Label(day.Day.ToString(),13,(!moodMap && mins>=100)?"#FFFFFF":"#233C30",day==date,Zero);
             mark.TextAlignment=TextAlignment.Center;
-            var message=$"{day:dd/MM} · {MoodNames[value]} · {(active?TimeLabel(mins)+" de foco, com atividade":"sem atividade")}";
+            var message=$"{day:dd/MM} · {stats.MoodText(day)} · {(active?TimeLabel(mins)+" de foco, com atividade":"sem atividade")}";
             var cell=Tile(message,mark,()=>ShowDay(day),fill,day==date?"#174F36":"#FFFFFF");
             cell.Height=34; cell.IsEnabled=!future; cell.BorderThickness=new(day==date?2:1);
             MonthGrid.Children.Add(cell);

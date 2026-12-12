@@ -52,7 +52,7 @@ public sealed partial class Journal
             CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY, title TEXT NOT NULL, area_id INTEGER NOT NULL REFERENCES areas(id), original_date TEXT NOT NULL, planned_date TEXT NOT NULL, time TEXT, status TEXT NOT NULL CHECK(status IN ('open','done','archived')), pdf TEXT, import_key TEXT UNIQUE);
             CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, task_id INTEGER NOT NULL REFERENCES tasks(id), event_date TEXT NOT NULL, kind TEXT NOT NULL, from_date TEXT, to_date TEXT);
             CREATE TABLE IF NOT EXISTS notes(day TEXT PRIMARY KEY, body TEXT NOT NULL);
-            """ + GardenSchema + DumpSchema + RatingSchema + PlantCreditSchema + WeeklyReviewSchema + StudiesSchema + TrackSchema + RhythmSchema + CareSchema + CycleSchema);
+            """ + GardenSchema + DumpSchema + RatingSchema + PlantCreditSchema + WeeklyReviewSchema + StudiesSchema + TrackSchema + RhythmSchema + CareSchema + CycleSchema + SupportSchema);
         cmd.Transaction = tx; cmd.ExecuteNonQuery();
         bool hasPlantColumn = false;
         using (var info = Command(c, "PRAGMA table_info(tasks)"))
@@ -222,6 +222,13 @@ public sealed partial class Journal
         if(schemaVersion >= 2) { using var garden = Command(c,"SELECT id,pillar,bed,subject,species,goal,completed FROM garden_plants LIMIT 0"); garden.ExecuteNonQuery(); }
         if(schemaVersion >= 3) { using var dump=Command(c,"SELECT id,title,title_key,kind,state,reference,minutes FROM dump_items LIMIT 0"); dump.ExecuteNonQuery(); using var rate=Command(c,"SELECT pillar,rating FROM pillar_ratings LIMIT 0"); rate.ExecuteNonQuery(); }
         if(schemaVersion >= 4) { using var tp=Command(c,"SELECT plant_id FROM tasks LIMIT 0"); tp.ExecuteNonQuery(); using var ptc=Command(c,"SELECT task_id,plant_id,credited_date FROM plant_task_credits LIMIT 0"); ptc.ExecuteNonQuery(); using var wr=Command(c,"SELECT week_start,generated_date,source,summary,outcomes_json,leisure_json,pending_json,notes FROM weekly_reviews LIMIT 0"); wr.ExecuteNonQuery(); using var wri=Command(c,"SELECT id,week_start,item_key,planned_date,time,duration_minutes,title,area,plant_id,rationale,accepted,applied_task_id FROM weekly_review_items LIMIT 0"); wri.ExecuteNonQuery(); }
+        using var support=Command(c,"SELECT value FROM meta WHERE key='support'");
+        if(support.ExecuteScalar() is string sv)
+        {
+            if(sv!="1")throw new InvalidDataException("Versão de projetos incompatível.");
+            using var fields=Command(c,"SELECT e.day,e.code,p.id,p.name,p.deadline,p.next_action,p.done FROM mood_details e,personal_projects p LIMIT 0");
+            fields.ExecuteNonQuery();
+        }
         using var cycle=Command(c,"SELECT value FROM meta WHERE key='cycle'");
         if(cycle.ExecuteScalar() is string cv)
         {

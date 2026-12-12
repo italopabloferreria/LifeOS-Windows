@@ -2,14 +2,14 @@
 
 <p align="center">
   <strong>Agenda, diário e estudos em um único caderno.</strong><br>
-  Em português, sem conta e sem depender da internet.
+  Caderno offline, em português. A integração de IA é opcional.
 </p>
 
 <p align="center">
   <a href="https://github.com/italopabloferreria/LifeOS-Windows/releases/latest/download/LifeOS.exe"><img width="305" src="docs/assets/baixar.svg" alt="Baixar LifeOS.exe para Windows x64"></a>
 </p>
 <p align="center">
-  Windows x64 · 45,3 MB · v0.7.2<br>
+  Windows x64 · 45,3 MB · v0.8.0<br>
   <a href="#primeiros-passos">Como instalar</a> &nbsp; · &nbsp;
   <a href="#conheça-o-caderno">Conheça as telas</a> &nbsp; · &nbsp;
   <a href="#seus-dados">Privacidade e backup</a> &nbsp; · &nbsp;
@@ -24,17 +24,17 @@
 
 1. Baixe **[LifeOS.exe](https://github.com/italopabloferreria/LifeOS-Windows/releases/latest/download/LifeOS.exe)** nos arquivos da [última versão](https://github.com/italopabloferreria/LifeOS-Windows/releases/latest). Não é necessário baixar o código nem instalar .NET à parte.
 2. Execute o instalador, escolha a pasta e marque se quer um atalho na Área de Trabalho. Abra o **LifeOS** no Menu Iniciar.
-3. Na primeira abertura, siga o [tutorial de quatro passos](docs/assets/tutorial.png) ou clique em **Pular tutorial**. Depois, ele fica em **Configurações → Rever tutorial**. O guia não adiciona dados ao seu caderno.
+3. Na primeira abertura, siga o [guia interativo](docs/assets/tutorial.png) clicando na área iluminada ou em **Próximo**. Para sair, pressione Esc. Depois, ele fica em **Configurações → Rever tutorial**. O guia não adiciona dados ao seu caderno.
 4. Em **Hoje**, digite uma tarefa e pressione Enter. Para incluir um horário, escreva, por exemplo, `14:30 Ler um capítulo`. Você também pode deixar a hora em branco.
 5. Em **Calendário**, abra uma data para planejar o dia. Para começar a estudar, vá a **Estudos** e escolha uma pasta com seus próprios PDFs.
 
-**Windows 10/11 x64 · 0.7.2 · 45,3 MB.** Instalador ainda sem assinatura digital. Verifique a origem e confira o SHA-256 antes de executar. No PowerShell, dentro da pasta do download:
+**Windows 10/11 x64 · 0.8.0 · 45,3 MB.** Instalador ainda sem assinatura digital. Verifique a origem e confira o SHA-256 antes de executar. No PowerShell, dentro da pasta do download:
 
 ```powershell
 Get-FileHash .\LifeOS.exe -Algorithm SHA256
 ```
 
-SHA-256 de **0.7.2**: `6DA5826EE494AB7B3DBE491ACFC74FC08676B5089A61E5DB65320BA65A2C997B`
+SHA-256 de **0.8.0**: `E18D3E4A9A1FB6C4B97AF6446C7C1875BFB96BD81BCE1725DC1910B1F55AA68C`
 
 ## Conheça o caderno
 
@@ -55,6 +55,34 @@ Uma pasta comum de PDFs cria uma coleção. Para usar a fila automática, a cole
 
 Ao terminar o Pomodoro, confirme o registro. As páginas são adicionais e as questões seguem o formato **acertos / feitas**. Concluir um PDF ou registrar questões cria revisões em 1, 7 e 30 dias, passando domingo para segunda. A contagem automática de páginas pode exigir correção manual.
 </details>
+
+### Humor sem formulário
+
+Em **Trackers**, toque na carinha do dia. O mapa anual recebe a cor automaticamente. Para consultar o ano, abra **Ano em pixels** abaixo das carinhas. As colunas são os meses e as linhas, os dias. Escolha um dia até hoje e, se quiser, troque a avaliação por uma das oito emoções da legenda. Limpar remove o registro do dia. O mapa inclui 29 de fevereiro em anos bissextos.
+
+![Ano em pixels, data selecionada e legenda](docs/assets/ano.png)
+
+### Projetos e assistente opcional
+
+Em **Assistente → + Projeto**, cadastre nome, prazo e próxima ação. Os prazos aparecem em Hoje e no Calendário, separados da data planejada de cada tarefa. Isso funciona offline, **sem IA**.
+
+| [Assistente](docs/assets/assistente.png) | [Configurar IA](docs/assets/provedor.png) |
+|:---|:---|
+| ![Prévia de um pedido com dados fictícios](docs/assets/assistente.png) | ![Configurar um provedor](docs/assets/provedor.png) |
+
+1. Em **Configurações → Inteligência artificial**, selecione provedor e modelo. Para uso local, instale [Ollama](https://ollama.com/download/windows), baixe um modelo (ex.: `ollama pull gemma3:4b`) e mantenha o Ollama aberto. Para material privado, confira que o modelo roda de fato no seu PC. O LifeOS usa a porta local 11434.
+2. Para serviços externos, obtenha uma chave no portal do provedor e valide-a no aplicativo. A chave fica só na sessão. O teste envia apenas um pedido de resposta “OK” e pode consumir cota. O provedor validado é lembrado, não a chave.
+3. Escreva a pergunta e selecione os dados. **Montar prévia** não envia nada. Confira e edite o texto, inclusive nomes e datas. O aplicativo envia apenas a prévia e as instruções fixas exibidas, para o modelo escolhido, quando você solicitar. Não anexa o banco, PDFs ou outros arquivos. A IA não executa ações nem altera a agenda.
+4. Diário e humor começam desmarcados. Quando selecionados, cobrem os últimos sete dias (até 600 caracteres por dia de diário). Não envie informações sensíveis ou confidenciais para serviços externos. O provedor poderá armazenar e processar o material. Não use as respostas para diagnóstico ou decisão médica.
+
+**Serviços externos:** disponibilidade, termos e preços podem mudar. Confira seu plano antes de testar. Não há garantia de uso gratuito.
+
+- [Google AI Studio](https://aistudio.google.com/apikey) · [preços](https://ai.google.dev/gemini-api/docs/pricing) · [termos](https://ai.google.dev/gemini-api/terms). Não envie dados pessoais ao serviço gratuito. O app bloqueia a seleção de humor e diário nesse provedor.
+- [NVIDIA Build](https://build.nvidia.com/meta/llama-3_3-70b-instruct) · confira acesso e limites do modelo no catálogo.
+- [GroqCloud](https://console.groq.com/keys) · [limites de uso](https://console.groq.com/docs/rate-limits).
+- [OpenCode Console](https://opencode.ai/console) · [restrições da API](https://opencode.ai/docs/console/api/inference). A modalidade gratuita do chat é exclusiva do OpenCode, não do LifeOS.
+
+A integração foi testada com respostas simuladas, não com chaves de produção.
 
 ## Seus dados
 

@@ -53,6 +53,7 @@ public partial class MainWindow : Window
 #endif
             Directory.CreateDirectory(configDir);
             InitAppearance();
+            InitAssistant();
 #if LIFEOS_PREVIEW
             Title = "LifeOS  ·  Demonstração — dados fictícios";
             RestoreButton.Visibility = SwitchFolder.Visibility = Visibility.Collapsed;
@@ -106,6 +107,7 @@ public partial class MainWindow : Window
         SaveNote();
         var previous = shownToday;
         shownToday = date;
+        ClearPrivateContext();
         if(rhythmDay==previous) rhythmDay=null;
         if(trackDate==previous) trackDate=null;
         if(selectedDate==previous)selectedDate=null;
@@ -125,6 +127,7 @@ public partial class MainWindow : Window
 
     private void ResetWorkspace()
     {
+        ClearPrivateContext();AskText.Clear();AiKey.Clear();showYear=false;
         rhythmDay=null; moodMap=false; studyTab=0;
         FilterAreas.ContextMenu = null;
         pillar = gardenPillar = null;
@@ -139,6 +142,7 @@ public partial class MainWindow : Window
         if (journal is null) return;
         if (DashboardScroll.Visibility == Visibility.Visible) RefreshToday();
         if (WeekScroll.Visibility == Visibility.Visible) RenderWeek();
+        if (AssistantScroll.Visibility==Visibility.Visible) RenderProjects();
         if (HistoryScroll.Visibility == Visibility.Visible) RefreshHistory();
         if (DataScroll.Visibility == Visibility.Visible) DataPath.Text = journal.DatabasePath;
         if(RhythmScroll.IsVisible) RefreshRhythm();
@@ -151,8 +155,9 @@ public partial class MainWindow : Window
     private void SetNavigation(Button active)
     {
         NoticePanel.Visibility = Visibility.Collapsed;
+        if(AssistantScroll.Visibility==Visibility.Visible && active!=AssistantNav)ClearPrivateContext();
         (Button Button, ScrollViewer Page)[] routes = [
-            (DashboardNav, DashboardScroll), (WeekNav, WeekScroll), (DiaryNav, DiaryScroll),
+            (AssistantNav,AssistantScroll),(DashboardNav, DashboardScroll), (WeekNav, WeekScroll), (DiaryNav, DiaryScroll),
             (HistoryNav, HistoryScroll), (GardenNav, GardenScroll), (StudiesNav, StudiesScroll), (RhythmNav,RhythmScroll),
             (DumpNav, DumpScroll), (ReviewNav, ReviewScroll), (DataNav, DataScroll),(SettingsNav,SettingsScroll)];
         foreach (var (button, page) in routes)
@@ -203,5 +208,5 @@ public partial class MainWindow : Window
     private void Restore_Click(object sender,RoutedEventArgs e) => Run(() => { var d=new OpenFileDialog {Filter="Backup SQLite (*.sqlite;*.db)|*.sqlite;*.db|Todos os arquivos|*.*"}; if(d.ShowDialog()!=true) return; if(MessageBox.Show("Restaurar substituirá a base ativa. Uma cópia da base atual será mantida ao lado dela. Continuar?","Confirmar restauração",MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes) return; SaveNote(); var previous=journal!.Restore(d.FileName); ResetWorkspace(); ResetDumpForm(); activeReviewWeekStart=null; ResetStudiesSelection(); if(loadedNoteDay is DateOnly day) LoadNote(day); Refresh(); MessageBox.Show("Restauração concluída. Base anterior preservada em:\n"+previous,"LifeOS"); });
     private void Folder_Click(object sender,RoutedEventArgs e) => Run(() => { var d=new OpenFolderDialog {Title="Escolha a pasta dos dados do LifeOS"}; if(d.ShowDialog()!=true) return; SaveNote(); var next=new Journal(Path.Combine(UserProfile.WritablePath(d.FolderName),"plano2027.sqlite")); Directory.CreateDirectory(configDir); var temp=ConfigFile+".tmp"; File.WriteAllText(temp,JsonSerializer.Serialize(new Settings(d.FolderName))); File.Move(temp,ConfigFile,true); journal=next; ResetWorkspace(); ResetDumpForm(); activeReviewWeekStart=null;  ResetStudiesSelection(); if(loadedNoteDay is DateOnly day) LoadNote(day); Refresh(); MessageBox.Show("Pasta de dados selecionada. Os dados da pasta anterior não foram movidos nem apagados.","LifeOS"); });
     private void Example_Click(object sender,RoutedEventArgs e) => Run(() => { if(MessageBox.Show("Adicionar duas tarefas fictícias ao banco atual?", "Exemplo fictício",MessageBoxButton.YesNo)!=MessageBoxResult.Yes) return; journal!.AddTask("Organizar a semana","Pessoal",Today,"09:00",Today); journal.AddTask("Ler algumas páginas","Pessoal",Today,"18:00",Today); Refresh(); });
-    private void Window_Closing(object? sender,System.ComponentModel.CancelEventArgs e) { try { SaveNote(); timer.Stop(); noticeTimer.Stop(); noteTimer.Stop(); StopPomodoroTimer(); } catch(Exception ex) { Error(ex); e.Cancel=true; timer.Start(); } }
+    private void Window_Closing(object? sender,System.ComponentModel.CancelEventArgs e) { try { SaveNote(); aiCancellation?.Cancel(); timer.Stop(); noticeTimer.Stop(); noteTimer.Stop(); StopPomodoroTimer(); } catch(Exception ex) { Error(ex); e.Cancel=true; timer.Start(); } }
 }

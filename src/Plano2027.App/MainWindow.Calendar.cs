@@ -58,6 +58,7 @@ public partial class MainWindow
         var end=Journal.CurrentWeekStart(last).AddDays(6);
         var tasks=journal.TasksInRange(start,end);
         var marks=journal.CalendarMarks(start,end);
+        var deadlines=journal.Projects().Where(p=>!p.Done).ToLookup(p=>p.Deadline);
         var activity=rhythm.Activity.ToLookup(x=>x.Day);
         WeekRangeLabel.Text=PtBr.TextInfo.ToTitleCase(first.ToString("MMMM yyyy",PtBr));
         WeekSummary.Text=$"{tasks.Count(t=>t.PlannedDate>=first && t.PlannedDate<=last)} em aberto   ·   {marks.Where(x=>x.Key>=first && x.Key<=last).Sum(x=>x.Value.Completed)} concluídas";
@@ -78,6 +79,7 @@ public partial class MainWindow
             DockPanel.SetDock(badges,Dock.Right);head.Children.Add(badges);
             head.Children.Add(Label(date.Day.ToString(),15,today?AccentHex:"#304539",true,Zero));box.Children.Add(head);
             var snippets=new List<(string Text,string Color)>();
+            foreach(var due in deadlines[date])snippets.Add(("Prazo: "+due.Name,"#8F4931"));
             if(activity.Contains(date))
             {
                 int mins=activity[date].Sum(x=>x.Minutes);
@@ -98,6 +100,8 @@ public partial class MainWindow
             CalendarCells.Children.Add(cell);
         }
     }
+    private Button DeadlineLink(PersonalProject project)=>Tile("Abrir projeto: "+project.Name,
+        Label("Prazo   ·   "+project.Name+"   →",13,"#87482E",true,new(8)),()=>Assistant_Click(this,new()),"#FCF1E7");
     private DateOnly? draftDate;
     private readonly Dictionary<DateOnly,string> drafts=new();
     private void DrawDatePage(DateOnly day,Rhythm stats,StudyPlan? plan)
@@ -111,6 +115,8 @@ public partial class MainWindow
         if(loadedNoteDay!=day)NoteDate.SelectedDate=day.ToDateTime(TimeOnly.MinValue);
         if(loadedNoteDay!=day)throw new InvalidOperationException("Não foi possível abrir a página.");
         var todo=db.Tasks(day,"agenda");var done=db.Tasks(day,"done");
+        DateProjects.Children.Clear();
+        foreach(var due in db.Projects().Where(p=>!p.Done && p.Deadline==day))DateProjects.Children.Add(DeadlineLink(due));
         DateTasks.ItemsSource=todo;DateDone.ItemsSource=done;
         WeekRangeLabel.Text=LongDate(day)+" de "+day.Year;
         WeekSummary.Text=$"{todo.Count} em aberto   ·   {done.Count} concluídas";
@@ -142,7 +148,7 @@ public partial class MainWindow
         var reviews=db.UpcomingSteps().Where(x=>x.Date==day).Select(x=>x.Id).Union(db.DueSpacedReviews(day).Where(x=>x.NextDate==day).Select(x=>x.PdfId)).Count();
         if(reviews>0)DateStudy.Children.Add(StudyAction($"{reviews} para revisar  →",()=>{Studies_Click(this,new());ShowStudyTab(2);}));
         DateMood.Visibility=day>shownToday?Visibility.Collapsed:Visibility.Visible;
-        DateMood.Content=$"Humor: {MoodNames[stats.Moods.GetValueOrDefault(day)]}   →";
+        DateMood.Content=$"Humor: {stats.MoodText(day)}   →";
     }
     private void DateTask_KeyDown(object sender,KeyEventArgs e){if(e.Key==Key.Enter){e.Handled=true;DateTaskAdd_Click(sender,e);}}
     private void DateTaskAdd_Click(object sender,RoutedEventArgs e)=>Run(()=>{
@@ -157,6 +163,6 @@ public partial class MainWindow
         journal!.AddTask(text,"Pessoal",CalendarDay,hour,shownToday);DateTask.Clear(); RenderWeek();DateTask.Focus();
     });
     private void OpenDateNote_Click(object sender,RoutedEventArgs e)=>Run(()=>{ SaveNote(); SetNavigation(DiaryNav);NoteText.Focus(); });
-    private void OpenDateTrackers_Click(object sender,RoutedEventArgs e)=>Run(()=>{SaveNote();rhythmDay=CalendarDay;SetNavigation(RhythmNav);RefreshRhythm();RhythmScroll.ScrollToTop();});
+    private void OpenDateTrackers_Click(object sender,RoutedEventArgs e)=>Run(()=>{SaveNote();showYear=false;rhythmDay=CalendarDay;SetNavigation(RhythmNav);RefreshRhythm();RhythmScroll.ScrollToTop();});
     private void OpenDateHistory_Click(object sender,RoutedEventArgs e)=>Run(()=>{HistoryDate.SelectedDate=CalendarDay.ToDateTime(TimeOnly.MinValue);History_Click(sender,e);});
 }

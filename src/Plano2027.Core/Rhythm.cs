@@ -14,6 +14,8 @@ public record SubjectBar(string Id,string Name,int Pages,int Total,int Minutes,i
 
 public sealed record Rhythm(List<StudyMoment> Activity,Dictionary<DateOnly,int> Moods)
 {
+    public Dictionary<DateOnly,int> Details {get;}=new();
+    public string MoodText(DateOnly day)=>Details.TryGetValue(day,out var code)?Journal.Emotions[code-1].Name:Journal.Levels[Moods.GetValueOrDefault(day)];
     public Dictionary<DateOnly,bool> EnergyDays {get;init;}=new();
     public HashSet<DateOnly> CompletedDays {get;init;}=new();
     public bool Qualifies(DateOnly day)
@@ -106,14 +108,18 @@ public sealed partial class Journal
         q.Transaction=tx;q.ExecuteNonQuery();tx.Commit();
     }
 
-    public void SetMood(DateOnly date,int? value,DateOnly today)
+    public void SetMood(DateOnly date,int? value,DateOnly today)=>WriteMood(date,value,today,null);
+    private void WriteMood(DateOnly date,int? value,DateOnly today,int? detail)
     {
         if(date>today || value is <1 or >5) throw new ArgumentException("Escolha um dia até hoje e uma das cinco opções.");
         using var c=Open();
+        using var tx=c.BeginTransaction();
         using var q=Command(c,value==null?"DELETE FROM daily_mood WHERE day=$d":
             "INSERT INTO daily_mood VALUES($d,$v) ON CONFLICT(day) DO UPDATE SET value=excluded.value",
             ("$d",Day(date)),("$v",value));
-        q.ExecuteNonQuery();
+        q.Transaction=tx;q.ExecuteNonQuery();
+        using var edit=Command(c,detail==null?"DELETE FROM mood_details WHERE day=$d":"INSERT OR REPLACE INTO mood_details VALUES($d,$v)",("$d",Day(date)),("$v",detail));
+        edit.Transaction=tx;edit.ExecuteNonQuery();tx.Commit();
     }
 
     public List<FocusOption> FocusOptions()
@@ -172,6 +178,7 @@ public sealed partial class Journal
             SELECT day,value FROM daily_mood;
             SELECT day,low FROM study_energy;
             SELECT distinct day FROM study_block_checks;
+            SELECT day,code FROM mood_details;
             """);
         using var r=q.ExecuteReader();
         DateOnly Date()=>DateOnly.ParseExact(r.GetString(0),"yyyy-MM-dd",CultureInfo.InvariantCulture);
@@ -184,6 +191,7 @@ public sealed partial class Journal
         var result=new Rhythm(activity,moods);
         r.NextResult();while(r.Read())result.EnergyDays[Date()]=r.GetBoolean(1);
         r.NextResult();while(r.Read())result.CompletedDays.Add(Date());
+        r.NextResult();while(r.Read())result.Details[Date()]=r.GetInt32(1);
         return result;
     }
 }
