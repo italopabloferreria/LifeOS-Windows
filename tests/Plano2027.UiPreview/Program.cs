@@ -456,14 +456,30 @@ internal static class Program
                 if(!preview.Text.Contains("Clube de leitura")||preview.Text.Contains("Diário ("))throw new Exception("Filtro de dados de IA falhou.");
                 Save(content,Path.Combine(root,"LifeOS-Assistente.png"));
                 Click("ConfigureAi");
-                var provider=(ComboBox)window.FindName("AiProvider");
-                provider.SelectedIndex=1;window.UpdateLayout();
+                var provider=(ListBox)window.FindName("AiProvider");
+                var aiPassword=(PasswordBox)window.FindName("AiKey");
+                var model=(TextBox)window.FindName("AiModel");
+                if(!Equals(provider.SelectedItem,Assistant.ResolveProvider("ollama")) || provider.Items.Count!=6)
+                    throw new Exception("Padrão offline ou lista de provedores inválida.");
+                foreach(var option in Assistant.Providers)
+                {
+                    provider.SelectedItem=option;window.UpdateLayout();
+                    if(aiPassword.Password.Length!=0 || model.Text!=option.Model || aiPassword.IsVisible==option.Local ||
+                       !((TextBlock)window.FindName("ProviderHint")).Text.Contains(option.Notice))
+                        throw new Exception("Falha de seleção ou chave compartilhada: "+option.Name);
+                    if(!option.Local)aiPassword.Password=Guid.NewGuid().ToString("N");
+                }
+                provider.SelectedItem=Assistant.ResolveProvider("google");window.UpdateLayout();
                 if(preview.Text!="")throw new Exception("Prévia não descartada ao mudar provedor.");
                 Save(content,Path.Combine(root,"LifeOS-Provedor.png"));
                 Click("AssistantNav");
                 if(((CheckBox)window.FindName("IncludeDiary")).IsEnabled || ((CheckBox)window.FindName("IncludeMood")).IsEnabled)
                     throw new Exception("Dados pessoais habilitados para Google.");
-                Click("ConfigureAi");provider.SelectedIndex=0;
+                Click("ConfigureAi");provider.SelectedItem=Assistant.ResolveProvider("openai");
+                Click("ValidateKey");
+                if(!((TextBlock)window.FindName("ConnectionStatus")).Text.Contains("Informe a chave"))
+                    throw new Exception("OpenAI sem chave não bloqueada.");
+                provider.SelectedItem=Assistant.ResolveProvider("ollama");
                 Click("DashboardNav");
                 if(!((TextBlock)window.FindName("NextDeadline")).Text.Contains("Clube de leitura"))throw new Exception("Prazo não exibido em Hoje.");
                 Click("WeekNav"); Click("MonthViewButton"); Click("CalendarToday");
@@ -596,11 +612,22 @@ internal static class Program
                 if(((TextBox)empty.FindName("QuickNote")).Text!="" || ((ItemsControl)empty.FindName("Pending")).Items.Count!=0)throw new Exception("Notas ou pendências de outro perfil.");
                 ((TextBox)empty.FindName("QuickNote")).Text="Registro de teste novo";
                 empty.Close();
+                var prefsPath=Path.Combine(root,"vazio","assistant.json");
+                File.WriteAllText(prefsPath,"""{"Provider":4,"Model":"kimi-k3"}""");
                 var again=new MainWindow();
                 again.Show();again.UpdateLayout();
                 if(TourOpen(again))throw new Exception("Guia reapareceu no mesmo perfil.");
                 if(((TextBox)again.FindName("QuickNote")).Text!="Registro de teste novo")throw new Exception("Nota do novo perfil se perdeu.");
+                if(!Equals(((ListBox)again.FindName("AiProvider")).SelectedItem,Assistant.ResolveProvider("opencode")))
+                    throw new Exception("A preferência da versão 0.8.0 mudou de provedor.");
                 again.Close();
+                File.WriteAllText(prefsPath,"""{"Id":"openai","Model":"gpt-5.4-mini"}""");
+                var restored=new MainWindow();
+                restored.Show();restored.UpdateLayout();
+                if(!Equals(((ListBox)restored.FindName("AiProvider")).SelectedItem,Assistant.ResolveProvider("openai")) ||
+                    ((PasswordBox)restored.FindName("AiKey")).Password.Length!=0)
+                    throw new Exception("Falha na leitura da preferência de IA por identificador.");
+                restored.Close();
                 Environment.SetEnvironmentVariable("LIFEOS_PROFILE",null);
                 Environment.SetEnvironmentVariable("PLANO2027_TEST_PROFILE",activeProfile);
                 noteToday.Text="QA: anotação fictícia.";
@@ -609,7 +636,7 @@ internal static class Program
                 if(fixture.Tasks(today,"pending").Count!=4) throw new InvalidOperationException("As pendências foram alteradas pelo filtro.");
                 File.WriteAllText(Path.Combine(root,"qa-ok.txt"),"Entrada rápida por Enter, edição, reagendamento, conclusão direta, pendências, seleção do diário, histórico, virada simulada, perfil vazio, radar com oito eixos e nota 10 salva; Dump com cadastro, busca, filtro e situação salvos; vínculo aula→planta e revisão local validados; Jardim, Hoje e diário preservados.");
                 exit=0;
-            }catch(Exception e){File.WriteAllText(Path.Combine(root,"qa-erro.txt"),e.ToString());window.Close();}
+            }catch(Exception e){File.WriteAllText(Path.Combine(root,"qa-erro.txt"),e.ToString());app.Shutdown(1);}
         }));
         app.Run();
         return exit;

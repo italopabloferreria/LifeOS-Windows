@@ -80,15 +80,29 @@ try
     using var http=new HttpClient(fake);
     var assistant=new Assistant(http);
     var credential=Guid.NewGuid().ToString("N");
+    string[] legacy=["ollama","google","nvidia","groq","opencode"];
+    Check(legacy.Select((id,i)=>Assistant.ResolveProvider(null,i).Id==id).All(ok=>ok),"compatibilidade do provedor da versão 0.8.0");
+    Check(Assistant.ResolveProvider(null).Local && Assistant.ResolveProvider(null,5).Local &&
+          Assistant.ResolveProvider("inexistente",1).Local,"preferência ausente ou desconhecida permanece local");
+    Check(Assistant.Providers.Select(p=>p.Id).SequenceEqual(["google","nvidia","groq","ollama","openai","opencode"]),"ordem das seis opções de IA");
     foreach(var p in Assistant.Providers){
+        Check(Assistant.ResolveProvider(p.Id,1)==p,"seleção por identificador: "+p.Name);
         var answer=await assistant.Ask(p,p.Model,credential,null,default);
         Check(answer=="OK" && fake.Address==p.Endpoint && fake.Message==Assistant.Probe && fake.Authorized!=p.Local && !fake.Raw.Contains(credential),"teste isolado: "+p.Name);
+        if(p.Id=="openai"){
+            using var probe=System.Text.Json.JsonDocument.Parse(fake.Raw);
+            var fields=probe.RootElement;
+            Check(fake.Address=="https://api.openai.com/v1/chat/completions" &&
+                fields.GetProperty("max_completion_tokens").GetInt32()==32 && !fields.TryGetProperty("max_tokens",out _) &&
+                !fields.GetProperty("store").GetBoolean() && fields.GetProperty("messages").GetArrayLength()==1,
+                "OpenAI: limite, sem armazenamento solicitado e teste sem contexto");
+        }
         await assistant.Ask(p,p.Model,credential,prompt,default);
         Check(fake.Message==prompt,"envio exato da prévia simulada");
     }
     fake.Refuse=true;
     bool denied=false;
-    try{await assistant.Ask(Assistant.Providers[1],"modelo",credential,null,default);}
+    try{await assistant.Ask(Assistant.ResolveProvider("openai"),"modelo",credential,null,default);}
     catch(InvalidOperationException ex){denied=ex.Message.Contains("recusada")&&!ex.Message.Contains(credential);}
     Check(denied,"erro de autenticação sem revelar chave");
     Console.WriteLine($"{assertions} verificações passaram.");

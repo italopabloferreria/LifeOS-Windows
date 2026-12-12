@@ -40,7 +40,7 @@ public partial class MainWindow
                 ()=>{Rhythm_Click(this,new());showYear=true;RefreshRhythm();return YearPixels;}),
             ("Projetos e prazos","Em Assistente, cadastre o projeto, o prazo final e a próxima ação. Essa lista funciona sem IA.",
                 ()=>{Assistant_Click(this,new());return AddProject;}),
-            ("IA só se você quiser","Em Configurações, escolha o provedor e valide a conexão. No Assistente, você confere a prévia antes de enviar. O guia não faz consultas.",
+            ("IA opcional","Escolha um serviço e teste a conexão. Você revisa o texto antes de enviar.",
                 ()=>{ConfigureAi_Click(this,new());return AiProvider;}),
             ("Guarde uma cópia","Em Meus dados, use este botão para criar um backup. Para rever o guia: Configurações → Rever tutorial.",
                 ()=>{Data_Click(this,new());return CreateBackup;})

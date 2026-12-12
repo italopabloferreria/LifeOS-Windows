@@ -9,7 +9,7 @@
   <a href="https://github.com/italopabloferreria/LifeOS-Windows/releases/latest/download/LifeOS.exe"><img width="305" src="docs/assets/baixar.svg" alt="Baixar LifeOS.exe para Windows x64"></a>
 </p>
 <p align="center">
-  Windows x64 · 45,3 MB · v0.8.0<br>
+  Windows x64 · 45,3 MB · v0.8.1<br>
   <a href="#primeiros-passos">Como instalar</a> &nbsp; · &nbsp;
   <a href="#conheça-o-caderno">Conheça as telas</a> &nbsp; · &nbsp;
   <a href="#seus-dados">Privacidade e backup</a> &nbsp; · &nbsp;
@@ -28,13 +28,13 @@
 4. Em **Hoje**, digite uma tarefa e pressione Enter. Para incluir um horário, escreva, por exemplo, `14:30 Ler um capítulo`. Você também pode deixar a hora em branco.
 5. Em **Calendário**, abra uma data para planejar o dia. Para começar a estudar, vá a **Estudos** e escolha uma pasta com seus próprios PDFs.
 
-**Windows 10/11 x64 · 0.8.0 · 45,3 MB.** Instalador ainda sem assinatura digital. Verifique a origem e confira o SHA-256 antes de executar. No PowerShell, dentro da pasta do download:
+**Windows 10/11 x64 · 0.8.1 · 45,3 MB.** Instalador ainda sem assinatura digital. Verifique a origem e confira o SHA-256 antes de executar. No PowerShell, dentro da pasta do download:
 
 ```powershell
 Get-FileHash .\LifeOS.exe -Algorithm SHA256
 ```
 
-SHA-256 de **0.8.0**: `E18D3E4A9A1FB6C4B97AF6446C7C1875BFB96BD81BCE1725DC1910B1F55AA68C`
+SHA-256 de **0.8.1**: `6F885A7C4C44AAA385B132C9B8A8DF7A5891170AC1730F14222F9FFF1A2653F3`
 
 ## Conheça o caderno
 
@@ -70,16 +70,17 @@ Em **Assistente → + Projeto**, cadastre nome, prazo e próxima ação. Os praz
 |:---|:---|
 | ![Prévia de um pedido com dados fictícios](docs/assets/assistente.png) | ![Configurar um provedor](docs/assets/provedor.png) |
 
-1. Em **Configurações → Inteligência artificial**, selecione provedor e modelo. Para uso local, instale [Ollama](https://ollama.com/download/windows), baixe um modelo (ex.: `ollama pull gemma3:4b`) e mantenha o Ollama aberto. Para material privado, confira que o modelo roda de fato no seu PC. O LifeOS usa a porta local 11434.
-2. Para serviços externos, obtenha uma chave no portal do provedor e valide-a no aplicativo. A chave fica só na sessão. O teste envia apenas um pedido de resposta “OK” e pode consumir cota. O provedor validado é lembrado, não a chave.
+1. Abra **Assistente → Escolher e configurar IA** ou **Configurações → Inteligência artificial**. Os seis cartões mostram quais serviços têm cota gratuita ou teste, quais são pagos e qual roda no próprio computador. O padrão para um novo perfil continua sendo local. Para uso local, instale [Ollama](https://ollama.com/download/windows), baixe um modelo (ex.: `ollama pull gemma3:4b`) e mantenha o Ollama aberto. Para material privado, confira que o modelo roda de fato no seu PC. O LifeOS usa a porta local 11434.
+2. Para serviços externos, escolha o cartão, clique em **Obter chave no provedor**, cole a chave no LifeOS e clique em **Validar chave e modelo**. A chave fica só na sessão e é apagada ao trocar de serviço. O teste envia apenas um pedido de resposta “OK” e pode consumir cota. O provedor validado é lembrado, não a chave.
 3. Escreva a pergunta e selecione os dados. **Montar prévia** não envia nada. Confira e edite o texto, inclusive nomes e datas. O aplicativo envia apenas a prévia e as instruções fixas exibidas, para o modelo escolhido, quando você solicitar. Não anexa o banco, PDFs ou outros arquivos. A IA não executa ações nem altera a agenda.
 4. Diário e humor começam desmarcados. Quando selecionados, cobrem os últimos sete dias (até 600 caracteres por dia de diário). Não envie informações sensíveis ou confidenciais para serviços externos. O provedor poderá armazenar e processar o material. Não use as respostas para diagnóstico ou decisão médica.
 
 **Serviços externos:** disponibilidade, termos e preços podem mudar. Confira seu plano antes de testar. Não há garantia de uso gratuito.
 
 - [Google AI Studio](https://aistudio.google.com/apikey) · [preços](https://ai.google.dev/gemini-api/docs/pricing) · [termos](https://ai.google.dev/gemini-api/terms). Não envie dados pessoais ao serviço gratuito. O app bloqueia a seleção de humor e diário nesse provedor.
-- [NVIDIA Build](https://build.nvidia.com/meta/llama-3_3-70b-instruct) · confira acesso e limites do modelo no catálogo.
+- [NVIDIA Build](https://build.nvidia.com/meta/llama-3_3-70b-instruct) · [acesso para testes e prototipagem](https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317). Confira disponibilidade e limites para sua conta.
 - [GroqCloud](https://console.groq.com/keys) · [limites de uso](https://console.groq.com/docs/rate-limits).
+- [OpenAI](https://platform.openai.com/api-keys) · API paga com [cobrança separada do ChatGPT](https://help.openai.com/en/articles/9039756-billing-settings-in-chatgpt-vs-platform). O modelo sugerido é [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini). Use um modelo compatível com Chat Completions.
 - [OpenCode Console](https://opencode.ai/console) · [restrições da API](https://opencode.ai/docs/console/api/inference). A modalidade gratuita do chat é exclusiva do OpenCode, não do LifeOS.
 
 A integração foi testada com respostas simuladas, não com chaves de produção.

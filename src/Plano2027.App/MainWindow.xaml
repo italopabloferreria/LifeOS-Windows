@@ -472,19 +472,62 @@
      <TextBlock Text="Configurações" Style="{StaticResource Title}"/>
     </DockPanel>
     <Border Style="{StaticResource Surface}" Padding="18,13">
-     <Expander x:Name="AiSettings" Header="Inteligência artificial   ·   opcional" FontSize="16">
+     <Expander x:Name="AiSettings" FontSize="16">
+      <Expander.Header>
+       <StackPanel>
+        <TextBlock Text="Inteligência artificial   ·   opcional" FontWeight="SemiBold"/>
+        <TextBlock Text="Google AI Studio, NVIDIA, Groq, Ollama, OpenAI e OpenCode" FontSize="13" Foreground="#476354" TextWrapping="Wrap"/>
+       </StackPanel>
+      </Expander.Header>
       <StackPanel Margin="0,12,0,0" TextElement.FontSize="14">
-       <TextBlock Text="Escolha um provedor. Nenhuma consulta acontece em segundo plano." TextWrapping="Wrap" Margin="0,0,0,9"/>
-       <WrapPanel x:Name="AiProviderPanel">
-        <StackPanel Width="263" Margin="0,0,12,0">
-         <TextBlock Text="Provedor" FontWeight="SemiBold"/>
-         <ComboBox x:Name="AiProvider" AutomationProperties.Name="Provedor de IA" SelectionChanged="Provider_Changed"/>
-        </StackPanel>
-        <StackPanel Width="255">
-         <TextBlock Text="Modelo" FontWeight="SemiBold"/>
+       <StackPanel x:Name="AiProviderPanel">
+        <ListBox x:Name="AiProvider" AutomationProperties.Name="Provedor de IA" SelectionChanged="Provider_Changed"
+                 Background="Transparent" BorderThickness="0" Padding="0" Margin="-3,0,-3,8"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+         <ListBox.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
+         </ListBox.ItemsPanel>
+         <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+           <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+           <Setter Property="AutomationProperties.HelpText" Value="{Binding Plan}"/>
+           <Setter Property="Cursor" Value="Hand"/>
+           <Setter Property="Template">
+            <Setter.Value>
+             <ControlTemplate TargetType="ListBoxItem">
+              <Border x:Name="Tile" CornerRadius="10" Margin="3" Padding="10,7" BorderThickness="1.5" BorderBrush="#DCE3DB" Background="Transparent">
+               <Grid>
+                <TextBlock x:Name="Mark" Text="✓" Visibility="Hidden" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="16" Foreground="{DynamicResource Accent}"/>
+                <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                 <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Ink}"/>
+                 <TextBlock Text="{Binding Plan}" TextWrapping="Wrap" FontSize="13" Foreground="#476354"/>
+                </StackPanel>
+               </Grid>
+              </Border>
+              <ControlTemplate.Triggers>
+               <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Tile" Property="Background" Value="{DynamicResource BgSageTint}"/>
+               </Trigger>
+               <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Tile" Property="Background" Value="{DynamicResource BgSageTint}"/>
+                <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+               </Trigger>
+               <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Ink}"/>
+               </Trigger>
+              </ControlTemplate.Triggers>
+             </ControlTemplate>
+            </Setter.Value>
+           </Setter>
+          </Style>
+         </ListBox.ItemContainerStyle>
+        </ListBox>
+        <DockPanel>
+         <TextBlock Text="Modelo" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
          <TextBox x:Name="AiModel" MaxLength="120" TextChanged="ConnectionEdited" AutomationProperties.Name="Identificador do modelo"/>
-        </StackPanel>
-       </WrapPanel>
+        </DockPanel>
+       </StackPanel>
        <TextBlock x:Name="ProviderHint" TextWrapping="Wrap" Foreground="#476354" Margin="0,4,0,6"/>
        <WrapPanel>
         <Button x:Name="GetKey" Style="{StaticResource Quiet}" Click="ProviderPortal_Click"/>
@@ -492,7 +535,7 @@
        </WrapPanel>
        <StackPanel x:Name="ApiKeyPanel" Margin="0,5,0,6">
         <TextBlock Text="Chave da API · somente nesta sessão, nunca salva no caderno" TextWrapping="Wrap" FontWeight="SemiBold"/>
-        <PasswordBox x:Name="AiKey" MaxLength="512" PasswordChanged="ConnectionEdited" AutomationProperties.Name="Chave de API" Padding="8,6" Margin="0,5,0,0" MaxWidth="520" HorizontalAlignment="Left" Width="480"/>
+        <PasswordBox x:Name="AiKey" MaxLength="512" PasswordChanged="ConnectionEdited" AutomationProperties.Name="Chave de API" Padding="8,6" Margin="0,5,0,0" HorizontalAlignment="Stretch"/>
        </StackPanel>
        <TextBlock Text="O teste envia apenas “Responda apenas OK.” e pode consumir cota. Verifique os custos da sua conta." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,10"/>
        <WrapPanel>
@@ -539,7 +582,7 @@
   <ScrollViewer Grid.Column="1" x:Name="AssistantScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
    <StackPanel Margin="30,25,30,34" MaxWidth="1050">
     <DockPanel Margin="0,0,0,17">
-     <Button x:Name="ConfigureAi" DockPanel.Dock="Right" Content="Configurar IA" Click="ConfigureAi_Click" Style="{StaticResource Quiet}"/>
+     <Button x:Name="ConfigureAi" DockPanel.Dock="Right" Content="Escolher e configurar IA" Click="ConfigureAi_Click" Style="{StaticResource Quiet}"/>
      <TextBlock Text="Assistente" Style="{StaticResource Title}"/>
     </DockPanel>
     <Border Style="{StaticResource Surface}">

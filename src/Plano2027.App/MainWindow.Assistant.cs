@@ -15,27 +15,28 @@ public partial class MainWindow
     }){Timeout=TimeSpan.FromSeconds(90),MaxResponseContentBufferSize=1024*1024});
     private AiOption Provider=>(AiOption)AiProvider.SelectedItem;
     private CancellationTokenSource? aiCancellation;
-    private record Connection(int Provider,string Model);
+    private record Connection(string? Id=null,int? Provider=null,string? Model=null);
     private string AiPrefs=>Path.Combine(configDir,"assistant.json");
 
     private void InitAssistant()
     {
         AiInstructions.Text=Assistant.Instructions;
         AiProvider.ItemsSource=Assistant.Providers;
-        AiProvider.SelectedIndex=0;
+        Connection? prefs=null;
         try{
-            if(File.Exists(AiPrefs) && JsonSerializer.Deserialize<Connection>(File.ReadAllText(AiPrefs)) is {} prefs &&
-               prefs.Provider>=0 && prefs.Provider<Assistant.Providers.Count && prefs.Model?.Length is >0 and <=120)
-            {
-                AiProvider.SelectedIndex=prefs.Provider;
-                AiModel.Text=prefs.Model;
-            }
+            if(File.Exists(AiPrefs))prefs=JsonSerializer.Deserialize<Connection>(File.ReadAllText(AiPrefs));
         }
         catch(Exception ex) when(ex is IOException or JsonException or UnauthorizedAccessException){}
+        AiProvider.SelectedItem=Assistant.ResolveProvider(prefs?.Id,prefs?.Provider);
     }
     private void Provider_Changed(object sender,SelectionChangedEventArgs e)
     {
-        if(AiProvider.SelectedIndex<0)return;
+        if(AiProvider.SelectedIndex<0)
+        {
+            // Ctrl+clique não deve deixar o assistente sem um destino definido.
+            AiProvider.SelectedItem=e.RemovedItems.OfType<AiOption>().FirstOrDefault() ?? Assistant.ResolveProvider(null);
+            return;
+        }
         if(!string.IsNullOrWhiteSpace(AiModel.Text) && IsLoaded)AskText.Clear();
         AiKey.Clear();AiModel.Text=Provider.Model;
         ApiKeyPanel.Visibility=ForgetKey.Visibility=Provider.Local?Visibility.Collapsed:Visibility.Visible;
@@ -62,7 +63,7 @@ public partial class MainWindow
         SaveNote();SetNavigation(AssistantNav);RenderProjects();
         AssistantScroll.ScrollToTop();
         var provider=Provider;
-        AssistantProvider.Text=provider.Name+"   ·   "+AiModel.Text;
+        AssistantProvider.Text=provider.Name+"   ·   "+provider.Plan+"   ·   "+AiModel.Text;
         bool privateData=AllowJournal;
         IncludeDiary.IsEnabled=IncludeMood.IsEnabled=privateData;
         SharingHint.Text=provider.Local?
@@ -117,7 +118,7 @@ public partial class MainWindow
         if(dialog.ShowDialog()==true){PreviewChanged(this,new()); RenderProjects();}
     }
 
-    private bool AllowJournal=>Provider.Local || new Uri(Provider.Endpoint).Host!="generativelanguage.googleapis.com";
+    private bool AllowJournal=>Provider.Id!="google";
     private void PrepareAi_Click(object sender,RoutedEventArgs e)=>Run(()=>{
         SaveNote();
         if(string.IsNullOrWhiteSpace(AskText.Text))throw new ArgumentException("Escreva uma pergunta.");
@@ -173,9 +174,9 @@ public partial class MainWindow
             if(test)
             {
                 status.Text="Conexão e modelo validados. A chave não será gravada.";
-                // Só nomes de modelos públicos conhecidos são persistidos.
-                try { File.WriteAllText(AiPrefs,JsonSerializer.Serialize(new Connection(AiProvider.SelectedIndex,provider.Model))); }
-                catch(IOException){status.Text+=" Não foi possível salvar o provedor.";}
+                // Nunca persistir a chave nem texto livre digitado como nome de modelo.
+                try { File.WriteAllText(AiPrefs,JsonSerializer.Serialize(new {provider.Id,provider.Model})); }
+                catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){status.Text+=" Não foi possível salvar o provedor.";}
             }
             else{
                 AiResult.Text=reply; AiResult.Visibility=Visibility.Visible;
