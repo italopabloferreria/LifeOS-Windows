@@ -1,16 +1,19 @@
-<p align="center"><img src="docs/assets/marca.svg" alt="" width="58"></p>
-
-<h1 align="center">LifeOS</h1>
-
-<p align="center"><strong>Seu dia, no seu ritmo.</strong><br>
-Agenda, diário e estudos em um caderno para Windows, em português do Brasil.<br>
-Sem conta, sem telemetria, sem precisar de internet.</p>
+![LifeOS — Seu dia, no seu ritmo.](docs/assets/capa.svg)
 
 <p align="center">
-  <a href="https://github.com/italopabloferreria/LifeOS-Windows/releases/latest/download/LifeOS.exe"><strong>Baixar LifeOS.exe para Windows x64</strong></a>
-  &nbsp; · &nbsp; <a href="https://italopabloferreria.github.io/LifeOS-Windows/">Visitar a página</a>
-  &nbsp; · &nbsp; <a href="#primeiros-passos">Como instalar</a>
-  &nbsp; · &nbsp; <a href="https://github.com/italopabloferreria/LifeOS-Windows/releases/latest">Versões</a>
+  <strong>Agenda, diário e estudos em um único caderno.</strong><br>
+  Em português, sem conta e sem depender da internet.
+</p>
+
+<p align="center">
+  <a href="https://github.com/italopabloferreria/LifeOS-Windows/releases/latest/download/LifeOS.exe"><img width="305" src="docs/assets/baixar.svg" alt="Baixar LifeOS.exe para Windows x64"></a>
+</p>
+<p align="center">
+  Windows x64 · 45,3 MB · v0.7.1<br>
+  <a href="#primeiros-passos">Como instalar</a> &nbsp; · &nbsp;
+  <a href="#conheça-o-caderno">Conheça as telas</a> &nbsp; · &nbsp;
+  <a href="#seus-dados">Privacidade e backup</a> &nbsp; · &nbsp;
+  <a href="https://github.com/italopabloferreria/LifeOS-Windows/releases/latest">Versões</a>
 </p>
 
 ![LifeOS aberto na página Hoje, com agenda, próxima ação e diário](docs/assets/hoje.png)
@@ -19,7 +22,7 @@ Sem conta, sem telemetria, sem precisar de internet.</p>
 
 ## Primeiros passos
 
-1. Baixe **LifeOS.exe** nos arquivos da [última versão](https://github.com/italopabloferreria/LifeOS-Windows/releases/latest). Não é necessário baixar o código nem instalar .NET à parte.
+1. Baixe **[LifeOS.exe](https://github.com/italopabloferreria/LifeOS-Windows/releases/latest/download/LifeOS.exe)** nos arquivos da [última versão](https://github.com/italopabloferreria/LifeOS-Windows/releases/latest). Não é necessário baixar o código nem instalar .NET à parte.
 2. Execute o instalador, escolha a pasta e marque se quer um atalho na Área de Trabalho. Abra o **LifeOS** no Menu Iniciar.
 3. Em **Hoje**, digite uma tarefa e pressione Enter. Para incluir um horário, escreva, por exemplo, `14:30 Ler um capítulo`. Você também pode deixar a hora em branco.
 4. Em **Calendário**, abra uma data para planejar o dia. Para começar a estudar, vá a **Estudos** e escolha uma pasta com seus próprios PDFs.
